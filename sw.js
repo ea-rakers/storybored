@@ -1,5 +1,5 @@
 // StoryBored offline cache. Bump VERSION when the app files change.
-const VERSION = "storybored-v2";
+const VERSION = "storybored-v3";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {

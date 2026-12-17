@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoryBored</title>
+<meta name="claude:search" content="StoryBored is a drag-and-drop story timeline for outlining fiction and screenplays. Writers add scene cards with a title, characters and notes, drop act dividers between them, tag each scene keep, cut, merge, move or change, colour cards, filter by character and undo any change. It looks like an index-card corkboard laid out as a horizontal numbered timeline, with themes, fonts and zoom.">
+<meta name="description" content="A drag-and-drop story timeline for outlining fiction and screenplays.">
+<meta name="theme-color" content="#2a190b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Inter:wght@400;600&family=Lora:wght@400;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6c891,#1c130b);--card:light-dark(#f6e7c8,#2c1f12);--ink:light-dark(#2a190b,#f1dfba);--mute:light-dark(#6e5236,#bfa57d);--line:light-dark(#2a190b33,#f1dfba30);--acc:light-dark(#1c55c4,#76a7ff);--z:1;--font:Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-skin=sand]{color-scheme:light;--bg:#e6c891;--card:#f6e7c8;--ink:#2a190b;--mute:#6e5236;--line:#2a190b33;--acc:#1c55c4}
+:root[data-skin=night]{color-scheme:dark;--bg:#1c130b;--card:#2c1f12;--ink:#f1dfba;--mute:#bfa57d;--line:#f1dfba30;--acc:#76a7ff}
+:root[data-skin=paper]{color-scheme:light;--bg:#ecebe6;--card:#ffffff;--ink:#1b1b1b;--mute:#666;--line:#1b1b1b26;--acc:#d6402b}
+:root[data-skin=ocean]{color-scheme:dark;--bg:#0c2a3a;--card:#12394d;--ink:#e5f3f8;--mute:#8fb6c6;--line:#e5f3f830;--acc:#ffb347}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{margin:0;line-height:1.05}
+button,select,input{font:600 14px Inter,system-ui,sans-serif;color:var(--ink)}
+button{min-height:40px;border-radius:10px;cursor:pointer;border:1px solid var(--line);background:var(--card);padding:0 12px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:16px 16px 8px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#ptitle{font:700 32px/1.05 "Saira Condensed",Impact,sans-serif;border-radius:6px}
+.app{font:700 13px "Saira Condensed",sans-serif;letter-spacing:.04em;color:var(--mute)}
+#status{font-size:13px;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tools .pri{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.tools input[type=search],.tools select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;font-weight:400}
+.tools input[type=search]{width:170px}
+details.menu{position:relative}
+details.menu summary{list-style:none;min-height:40px;display:grid;place-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-weight:600;font-size:14px}
+details.menu summary::-webkit-details-marker{display:none}
+.panel{position:absolute;right:0;top:46px;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;width:240px;box-shadow:0 12px 30px #0004}
+.panel label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.panel select{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:16px}
+.panel input[type=range]{accent-color:var(--acc)}
+.panel .row{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<header>
+  <div class="brand">
+    <h1 id="ptitle" contenteditable="true" spellcheck="false" data-ph="Untitled story">Untitled story</h1>
+    <span class="app">STORYBORED</span>
+    <span id="status">Loading…</span>
+  </div>
+  <div class="tools">
+    <button id="addScene" class="pri" type="button">+ Scene</button>
+    <button id="addAct" type="button">+ Act</button>
+    <button id="undo" type="button" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+    <button id="redo" type="button" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+    <input id="q" type="search" placeholder="Filter by name" aria-label="Filter cards">
+    <select id="tagf" aria-label="Filter by tag"><option value="">All tags</option></select>
+    <details class="menu" id="filemenu">
+      <summary>File</summary>
+      <div class="panel">
+        <div class="row">
+          <button id="save" type="button">Save file</button>
+          <button id="open" type="button">Open file</button>
+          <button id="newp" type="button">New</button>
+        </div>
+        <input id="openInput" type="file" accept=".json,application/json" hidden>
+        <button id="install" type="button" hidden>Install app</button>
+      </div>
+    </details>
+    <details class="menu" id="viewmenu">
+      <summary>View</summary>
+      <div class="panel">
+        <label>Theme<select id="skin"><option value="">Auto</option><option value="sand">Sand</option><option value="night">Night</option><option value="paper">Paper</option><option value="ocean">Ocean</option></select></label>
+        <label>Font<select id="font"><option value="Inter,system-ui,sans-serif">Inter</option><option value="'Saira Condensed',Impact,sans-serif">Saira Condensed</option><option value="Lora,Georgia,serif">Lora</option><option value="'Courier Prime','Courier New',monospace">Courier Prime</option></select></label>
+        <label>Zoom <span id="zoomv">100%</span><input id="zoom" type="range" min="0.6" max="1.6" step="0.1" value="1"></label>
+      </div>
+    </details>
+  </div>
+</header>
+
+<style>
+#selbar{position:sticky;top:0;z-index:15;margin:0 16px;padding:8px 10px;border-radius:12px;background:var(--ink);color:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#selbar button{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent);min-height:36px}
+#selbar .sw{width:32px;min-height:32px;padding:0;border-radius:50%;border:2px solid var(--bg)}
+#selcount{font-weight:600;margin-right:4px}
+</style>
+<div id="selbar" hidden>
+  <span id="selcount">0 selected</span>
+  <span id="swatches" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+  <button id="nocolor" type="button">No colour</button>
+  <button id="seldel" type="button">Delete</button>
+  <button id="seldone" type="button">Done</button>
+</div>
+
+<style>
+main{padding:0 0 32px}
+#empty{margin:40px 16px;color:var(--mute);font-size:16px}
+#list{list-style:none;margin:0;padding:calc(50px*var(--z)) 16px 24px;display:flex;gap:calc(12px*var(--z));align-items:flex-start;overflow-x:auto}
+#list li{position:relative;font-family:var(--font)}
+#list li::before{content:"";position:absolute;top:calc(-30px*var(--z));left:calc(-13px*var(--z));right:-1px;height:3px;background:var(--ink);opacity:.25}
+.card{flex:0 0 calc(190px*var(--z));background:color-mix(in srgb,var(--c,transparent) 16%,var(--card));border:1px solid var(--line);border-top:calc(6px*var(--z)) solid var(--c,var(--line));border-radius:12px;padding:calc(28px*var(--z)) calc(10px*var(--z)) 6px}
+.card.sel{outline:3px solid var(--acc);outline-offset:2px}
+.card.dim{opacity:.22}
+.n{position:absolute;top:calc(-44px*var(--z));left:50%;transform:translateX(-50%);width:calc(30px*var(--z));height:calc(30px*var(--z));border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 calc(15px*var(--z)) "Saira Condensed",sans-serif}
+.grip{position:absolute;top:0;left:50%;transform:translateX(-50%);width:56px;min-height:28px;border:0;background:none;color:var(--mute);font-size:15px;letter-spacing:2px;cursor:grab;touch-action:none;padding:0}
+.pick{position:absolute;top:2px;right:2px;width:28px;min-height:28px;padding:0;border-radius:50%;border:2px solid var(--line);background:none;font-size:13px;color:transparent}
+.card.sel .pick{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.card h2{font-size:calc(18px*var(--z));font-weight:700;border-radius:4px}
+.who{color:var(--acc);font-weight:600;font-size:calc(12px*var(--z));margin:4px 0;line-height:1.35;border-radius:4px}
+.txt{margin:0;font-size:calc(13px*var(--z));line-height:1.45;border-radius:4px}
+.tag{margin-top:6px;min-height:26px;padding:0 8px;border:2px dashed var(--line);background:none;color:var(--mute);font-size:11px}
+.tag[data-t]:not([data-t=""]){border-style:solid;border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.tag[data-t=CUT]{background:#b3261e;border-color:#b3261e;color:#fff}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.del{border:0;background:none;color:var(--mute);font-size:12px;min-height:26px;padding:0 2px;margin-top:6px}
+.del.armed{color:#b3261e}
+.act{flex:0 0 auto;align-self:stretch;min-height:calc(160px*var(--z));display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 4px 6px;border-radius:12px;background:var(--acc);color:var(--bg)}
+.act .grip{color:var(--bg)}
+.act .alabel{writing-mode:vertical-rl;transform:rotate(180deg);font:700 calc(20px*var(--z)) "Saira Condensed",sans-serif;letter-spacing:.03em;padding:4px 2px;border-radius:4px;flex:1}
+.act .del{color:var(--bg);margin:0}
+[contenteditable]:empty::before{content:attr(data-ph);color:var(--mute)}
+.act [contenteditable]:empty::before{color:var(--bg);opacity:.6}
+.ghost{opacity:.35}
+.chosen{box-shadow:0 10px 30px #0005}
+</style>
+<main>
+  <p id="empty" hidden>Your board is empty. Press <b>+ Scene</b> to add the first card, and <b>+ Act</b> to mark where an act begins.</p>
+  <ol id="list"></ol>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+{
+const TAGS=["","KEEP","CUT","MERGE","MOVE","CHANGE"];
+const COLORS=["#e0533d","#e8a13a","#d9c84a","#5aa35a","#3a9fb8","#3f6fd6","#8a5cc7","#c75c9a"];
+const PKEY="storybored:project",SKEY="storybored:settings";
+const $=id=>document.getElementById(id);
+const list=$("list"),statusEl=$("status"),ptitle=$("ptitle");
+const inClaude=!!(window.claude&&window.claude.use);
+let P={title:"Untitled story",cards:[]};
+let mode="loading",ref=null,editing=false,busy=false,pend=false,armed=null,editStart=null;
+const sel=new Set(),undoS=[],redoS=[];
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say=t=>statusEl.textContent=t;
+const uid=()=>"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const snap=()=>JSON.stringify(P);
+const clean=o=>({title:typeof o?.title==="string"?o.title:"Untitled story",cards:(Array.isArray(o?.cards)?o.cards:[]).filter(c=>c&&typeof c==="object").map(c=>({id:String(c.id||uid()),type:c.type==="act"?"act":"card",title:String(c.title??""),who:String(c.who??""),text:String(c.text??""),tag:TAGS.includes(c.tag)?c.tag:"",color:typeof c.color==="string"&&/^#[0-9a-f]{6}$/i.test(c.color)?c.color:""}))});
+
+/* settings */
+function loadSettings(){let s={};try{s=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){}
+  $("skin").value=s.skin||"";$("font").value=s.font||$("font").options[0].value;$("zoom").value=s.zoom||1;applySettings()}
+function applySettings(){const r=document.documentElement;
+  if($("skin").value)r.dataset.skin=$("skin").value;else delete r.dataset.skin;
+  r.style.setProperty("--font",$("font").value);r.style.setProperty("--z",$("zoom").value);
+  $("zoomv").textContent=Math.round($("zoom").value*100)+"%";
+  try{localStorage.setItem(SKEY,JSON.stringify({skin:$("skin").value,font:$("font").value,zoom:$("zoom").value}))}catch(e){}}
+for(const id of["skin","font","zoom"])$(id).addEventListener("input",applySettings);
+
+/* render */
+function matches(c){
+  const q=$("q").value.trim().toLowerCase(),t=$("tagf").value;
+  if(t&&c.tag!==t)return false;
+  if(q&&!(c.title+" "+c.who+" "+c.text).toLowerCase().includes(q))return false;
+  return true;
+}
+function render(){
+  if(document.activeElement!==ptitle)ptitle.textContent=P.title;
+  document.title=P.title+" · StoryBored";
+  let n=0;
+  list.innerHTML=P.cards.map(c=>{
+    if(c.type==="act")return `<li class="act" data-id="${esc(c.id)}">
+      <button class="grip" type="button" aria-label="Drag to move">⋮⋮</button>
+      <div class="alabel" contenteditable="true" data-f="title" data-ph="Act">${esc(c.title)}</div>
+      <button class="del${armed===c.id?" armed":""}" type="button" aria-label="Delete act">${armed===c.id?"Sure?":"✕"}</button></li>`;
+    n++;
+    return `<li class="card${sel.has(c.id)?" sel":""}${matches(c)?"":" dim"}" data-id="${esc(c.id)}"${c.color?` style="--c:${esc(c.color)}"`:""}>
+      <button class="grip" type="button" aria-label="Drag to move">⋮⋮</button>
+      <span class="n">${n}</span>
+      <button class="pick" type="button" aria-label="Select card" aria-pressed="${sel.has(c.id)}">✓</button>
+      <h2 contenteditable="true" data-f="title" data-ph="Scene title">${esc(c.title)}</h2>
+      <div class="who" contenteditable="true" data-f="who" data-ph="Characters">${esc(c.who)}</div>
+      <p class="txt" contenteditable="true" data-f="text" data-ph="What happens">${esc(c.text)}</p>
+      <div class="foot"><button class="tag" type="button" data-t="${esc(c.tag)}">${c.tag?esc(c.tag):"tag"}</button>
+      <button class="del${armed===c.id?" armed":""}" type="button">${armed===c.id?"Tap again":"Delete"}</button></div></li>`;
+  }).join("");
+  $("empty").hidden=P.cards.length>0||mode==="loading";
+  $("undo").disabled=!undoS.length;$("redo").disabled=!redoS.length;
+  for(const id of[...sel])if(!P.cards.some(c=>c.id===id))sel.delete(id);
+  $("selbar").hidden=!sel.size;$("selcount").textContent=sel.size+" selected";
+}
+
+/* save */
+async function persist(){
+  if(mode==="local"){try{localStorage.setItem(PKEY,snap());say("Saved in this browser")}catch(e){say("Couldn't save, use File › Save file")}return}
+  if(!ref)return;
+  if(busy){pend=true;return}
+  busy=true;
+  try{await ref.set(JSON.parse(snap()));say("Saved")}catch(e){say("Not saved, try again")}
+  busy=false;if(pend){pend=false;persist()}
+}
+function pushUndo(s){undoS.push(s??snap());if(undoS.length>100)undoS.shift();redoS.length=0}
+function change(fn){pushUndo();fn();armed=null;render();persist()}
+function undo(){if(!undoS.length)return;redoS.push(snap());P=JSON.parse(undoS.pop());armed=null;render();persist()}
+function redo(){if(!redoS.length)return;undoS.push(snap());P=JSON.parse(redoS.pop());armed=null;render();persist()}
+$("undo").addEventListener("click",undo);$("redo").addEventListener("click",redo);
+
+/* card clicks */
+const find=el=>{const li=el.closest("li");return li&&P.cards.find(c=>c.id===li.dataset.id)};
+function toggleSel(id){sel.has(id)?sel.delete(id):sel.add(id);render()}
+list.addEventListener("click",e=>{
+  const b=e.target.closest("button"),c=find(e.target);if(!c)return;
+  if(!b){if((e.ctrlKey||e.metaKey||e.shiftKey)&&c.type==="card"&&!e.target.closest("[contenteditable]")){toggleSel(c.id)}return}
+  if(b.classList.contains("pick"))toggleSel(c.id);
+  else if(b.classList.contains("tag"))change(()=>{c.tag=TAGS[(TAGS.indexOf(c.tag)+1)%TAGS.length]});
+  else if(b.classList.contains("del")){
+    if(armed===c.id)change(()=>{P.cards=P.cards.filter(x=>x.id!==c.id)});
+    else{armed=c.id;render()}
+  }
+});
+list.addEventListener("mousedown",e=>{if((e.ctrlKey||e.metaKey||e.shiftKey)&&e.target.closest("[contenteditable]")&&e.target.closest(".card")){e.preventDefault();const c=find(e.target);if(c)toggleSel(c.id)}});
+
+/* text edits */
+document.addEventListener("focusin",e=>{if(e.target.dataset?.f||e.target===ptitle){editing=true;editStart=snap()}});
+document.addEventListener("focusout",e=>{
+  const t=e.target;
+  if(t===ptitle){editing=false;const v=ptitle.textContent.trim()||"Untitled story";if(v!==P.title){pushUndo(editStart);P.title=v;document.title=v+" · StoryBored";persist();$("undo").disabled=false;$("redo").disabled=true}return}
+  const f=t.dataset?.f;if(!f)return;
+  editing=false;const c=find(t);if(!c)return;
+  const v=t.textContent.trim();
+  if(v!==c[f]){pushUndo(editStart);c[f]=v;persist();$("undo").disabled=false;$("redo").disabled=true}
+});
+document.addEventListener("keydown",e=>{
+  const ed=e.target.isContentEditable||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  if(e.key==="Enter"&&(e.target===ptitle||(e.target.dataset?.f&&e.target.dataset.f!=="text"))){e.preventDefault();e.target.blur();return}
+  if(ed)return;
+  const k=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&k==="z"&&!e.shiftKey){e.preventDefault();undo()}
+  else if((e.ctrlKey||e.metaKey)&&(k==="y"||(k==="z"&&e.shiftKey))){e.preventDefault();redo()}
+  else if(e.key==="Escape"&&sel.size){sel.clear();render()}
+  else if((e.key==="Delete"||e.key==="Backspace")&&sel.size){e.preventDefault();delSelected()}
+});
+
+/* add */
+function addItem(type){
+  const c={id:uid(),type,title:type==="act"?"Act "+(P.cards.filter(x=>x.type==="act").length+1):"",who:"",text:"",tag:"",color:""};
+  change(()=>P.cards.push(c));
+  const li=list.querySelector(`[data-id="${c.id}"]`);if(!li)return;
+  li.scrollIntoView({inline:"center",block:"nearest"});
+  const ed=li.querySelector("[contenteditable]");ed.focus();
+  if(type==="act"){const r=document.createRange();r.selectNodeContents(ed);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+}
+$("addScene").addEventListener("click",()=>addItem("card"));
+$("addAct").addEventListener("click",()=>addItem("act"));
+
+/* selection bar */
+$("swatches").innerHTML=COLORS.map(c=>`<button class="sw" type="button" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("");
+$("swatches").addEventListener("click",e=>{const b=e.target.closest(".sw");if(b)change(()=>{for(const c of P.cards)if(sel.has(c.id))c.color=b.dataset.c})});
+$("nocolor").addEventListener("click",()=>change(()=>{for(const c of P.cards)if(sel.has(c.id))c.color=""}));
+function delSelected(){if(!sel.size)return;change(()=>{P.cards=P.cards.filter(c=>!sel.has(c.id))});sel.clear();render();say("Deleted, Ctrl+Z to undo")}
+$("seldel").addEventListener("click",delSelected);
+$("seldone").addEventListener("click",()=>{sel.clear();render()});
+
+/* filter */
+$("tagf").innerHTML+=TAGS.slice(1).map(t=>`<option>${t}</option>`).join("");
+$("q").addEventListener("input",render);$("tagf").addEventListener("input",render);
+
+/* files */
+const slug=s=>(s||"story").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"story";
+$("save").addEventListener("click",async()=>{
+  const name=slug(P.title)+".storybored.json",data=JSON.stringify({app:"StoryBored",version:1,...P},null,2);
+  if(inClaude){
+    try{const d=await window.claude.use("downloads");if(!d)throw 0;await d.save({filename:name,data});say("File saved")}
+    catch(e){try{await navigator.clipboard.writeText(data);say("Copied the project to your clipboard")}catch(x){say("Couldn't save a file here")}}
+    return;
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say("File saved");
+});
+$("open").addEventListener("click",()=>$("openInput").click());
+$("openInput").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!Array.isArray(o.cards))throw 0;change(()=>{P=clean(o)});sel.clear();render();$("filemenu").open=false;say("Opened "+f.name)}
+  catch(x){say("That file isn't a StoryBored project")}
+});
+$("newp").addEventListener("click",()=>{change(()=>{P={title:"Untitled story",cards:[]}});$("filemenu").open=false;say("New board, Ctrl+Z to undo")});
+for(const m of document.querySelectorAll("details.menu"))document.addEventListener("click",e=>{if(m.open&&!m.contains(e.target))m.open=false});
+
+/* install */
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("install").hidden=false});
+$("install").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$("install").hidden=true});
+
+/* wheel scrolls sideways */
+list.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&list.scrollWidth>list.clientWidth&&!e.ctrlKey){list.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+
+/* drag */
+if(window.Sortable){
+  Sortable.create(list,{handle:".grip",animation:150,ghostClass:"ghost",chosenClass:"chosen",
+    onStart(){editing=true},
+    onEnd(e){editing=false;if(e.oldIndex===e.newIndex)return;change(()=>{const[m]=P.cards.splice(e.oldIndex,1);P.cards.splice(e.newIndex,0,m)})}});
+}else say("Dragging couldn't load, check your connection and reload");
+
+/* load */
+function startLocal(){
+  if(mode!=="loading")return;mode="local";
+  let s=null;try{s=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
+  if(s)P=clean(s);
+  say(inClaude?"Saving on this device only":"Saved in this browser");render();
+}
+loadSettings();
+if(!inClaude){startLocal();if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}
+else(async()=>{
+  const timer=setTimeout(startLocal,10000);
+  let db=null;try{db=await window.claude.use("db")}catch(e){}
+  if(mode!=="loading")return;
+  if(!db){clearTimeout(timer);startLocal();return}
+  ref=db.doc("board/main");
+  ref.onSnapshot(s=>{
+    if(mode==="local")return;
+    if(s.exists){clearTimeout(timer);if(editing||busy)return;P=clean(s.data());mode="db";say("Saved");render()}
+    else if(!s.metadata?.fromCache){clearTimeout(timer);if(mode==="loading"){mode="db";say("Not saved yet");render()}}
+  },()=>{clearTimeout(timer);startLocal()});
+})();
+render();
+}
+</script>
+</body>
+</html>

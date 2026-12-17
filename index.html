@@ -3,9 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StoryBored</title>
+<title>StoryBored · Free story timeline and beat board for writers</title>
 <meta name="claude:search" content="StoryBored is a drag-and-drop story timeline for outlining fiction and screenplays. Writers add scene cards with a title, characters and notes, drop act dividers between them, tag each scene keep, cut, merge, move or change, colour cards, filter by character and undo any change. It looks like an index-card corkboard laid out as a horizontal numbered timeline, with themes, fonts and zoom.">
-<meta name="description" content="A drag-and-drop story timeline for outlining fiction and screenplays.">
+<meta name="description" content="StoryBored is a free drag-and-drop story timeline and beat board for writers. Outline novels, screenplays and adaptations with scene cards, acts, tags and colours. No sign-up, works offline, installs as an app.">
+<meta property="og:title" content="StoryBored · Free story timeline and beat board for writers">
+<meta property="og:description" content="Outline novels, screenplays and adaptations with drag-and-drop scene cards. Free, offline, no sign-up.">
+<meta property="og:image" content="https://ea-rakers.github.io/storybored/icon-512.png">
+<meta property="og:url" content="https://ea-rakers.github.io/storybored/">
+<link rel="canonical" href="https://ea-rakers.github.io/storybored/">
 <meta name="theme-color" content="#2a190b">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -175,7 +180,7 @@ function matches(c){
 }
 function render(){
   if(document.activeElement!==ptitle)ptitle.textContent=P.title;
-  document.title=P.title+" · StoryBored";
+  document.title=P.title==="Untitled story"?"StoryBored · Free story timeline and beat board for writers":P.title+" · StoryBored";
   let n=0;
   list.innerHTML=P.cards.map(c=>{
     if(c.type==="act")return `<li class="act" data-id="${esc(c.id)}">

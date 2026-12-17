@@ -1,6 +1,8 @@
 # StoryBored
 
-A drag-and-drop story timeline for outlining fiction and screenplays.
+A free drag-and-drop story timeline and beat board for writers. Lay out the scenes of a novel, screenplay, short story or book-to-film adaptation as index cards, drag them into order, mark the acts and decide what to keep or cut. No account, no install needed, and it works offline.
+
+Useful for plotting and outlining, beat sheets, scene lists, storyboarding the structure of a story, and comparing a book with its film.
 
 Open it here: **https://ea-rakers.github.io/storybored/**
 
